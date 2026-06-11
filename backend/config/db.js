@@ -1,29 +1,28 @@
-import mysql from 'mysql2/promise';
+import pg from 'pg';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Check for Clever Cloud MySQL environment variables first, then fall back to local .env
+// PostgreSQL connection configuration
+const { Pool } = pg;
+
+// Check for Render DATABASE_URL first, then fall back to individual environment variables
 const dbConfig = {
-  host: process.env.MYSQL_HOST || process.env.DB_HOST || 'localhost',
-  port: process.env.MYSQL_PORT || process.env.DB_PORT || 3306,
-  user: process.env.MYSQL_USER || process.env.DB_USER || 'root',
-  password: process.env.MYSQL_PASSWORD || process.env.DB_PASSWORD || '',
-  database: process.env.MYSQL_DATABASE || process.env.DB_NAME || 'attendance_db',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  connectTimeout: 10000,
-  acquireTimeout: 10000,
-  timeout: 10000,
-  enableKeepAlive: true,
-  keepAliveInitialDelay: 0
+  connectionString: process.env.DATABASE_URL,
+  host: process.env.DB_HOST || 'localhost',
+  port: process.env.DB_PORT || 5432,
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'attendance_db',
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
 };
 
-// Create a connection pool
-const db = mysql.createPool(dbConfig);
+// Create connection pool
+const db = new Pool(dbConfig);
 
-console.log('MySQL Database connection pool initialized.');
-console.log(`Connecting to: ${dbConfig.host}:${dbConfig.port}/${dbConfig.database}`);
+console.log('PostgreSQL Database connection pool initialized.');
+console.log(`Connecting to: ${dbConfig.host || 'DATABASE_URL'}:${dbConfig.port || '5432'}/${dbConfig.database}`);
 
 export default db;
