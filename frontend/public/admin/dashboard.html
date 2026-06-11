@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Attendance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="text-slate-100 font-sans antialiased relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950">
+
+    <div class="absolute inset-0" style="
+        background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.15;
+    "></div>
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-indigo-950/80 to-purple-950/80 backdrop-blur-xl"></div>
+    <div class="relative z-10 flex h-screen overflow-hidden">
+        
+        <main class="flex-1 overflow-y-auto p-6 lg:p-10">
+            
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-100 tracking-tight">Attendance Dashboard</h1>
+                    <p class="text-slate-300 mt-1">Monitor, search, and manage daily attachee, volunteer, and employer logs.</p>
+                </div>
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-xl px-4 py-2 rounded-xl shadow-2xl border border-white/10 w-fit">
+                    <i data-lucide="calendar" class="w-5 h-5 text-emerald-400"></i>
+                    <span id="currentDate" class="font-medium text-slate-200">June 6, 2026</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-4 transform hover:scale-[1.02] transition-transform shadow-emerald-500/10">
+                    <div class="p-3 bg-indigo-500/20 text-indigo-300 rounded-xl border border-indigo-500/30 shadow-lg shadow-indigo-500/10"><i data-lucide="users"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-300 font-medium">Total Present</p>
+                        <p class="text-2xl font-bold text-slate-100" id="statPresent">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-4 transform hover:scale-[1.02] transition-transform shadow-emerald-500/10">
+                    <div class="p-3 bg-emerald-500/20 text-emerald-300 rounded-xl border border-emerald-500/30 shadow-lg shadow-emerald-500/10"><i data-lucide="graduation-cap"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-300 font-medium">Attachees</p>
+                        <p class="text-2xl font-bold text-slate-100" id="statAttachees">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-4 transform hover:scale-[1.02] transition-transform shadow-emerald-500/10">
+                    <div class="p-3 bg-amber-500/20 text-amber-300 rounded-xl border border-amber-500/30 shadow-lg shadow-amber-500/10"><i data-lucide="heart"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-300 font-medium">Volunteers</p>
+                        <p class="text-2xl font-bold text-slate-100" id="statVolunteers">0</p>
+                    </div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-4 transform hover:scale-[1.02] transition-transform shadow-emerald-500/10">
+                    <div class="p-3 bg-purple-500/20 text-purple-300 rounded-xl border border-purple-500/30 shadow-lg shadow-purple-500/10"><i data-lucide="briefcase"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-300 font-medium">Employers</p>
+                        <p class="text-2xl font-bold text-slate-100" id="statEmployers">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/10 overflow-hidden shadow-emerald-500/10">
+                
+                <div class="p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white/5">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                        <input 
+                            type="text" 
+                            id="searchBar" 
+                            placeholder="Search by name..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-white/10 border border-white/20 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all placeholder-slate-400 text-sm backdrop-blur-sm text-slate-100"
+                        >
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <label for="roleFilter" class="text-sm font-medium text-slate-300 shrink-0">Filter by Role:</label>
+                        <select 
+                            id="roleFilter" 
+                            class="min-w-[160px] px-3 py-2.5 bg-white/10 border border-white/20 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all text-sm font-medium text-slate-100 backdrop-blur-sm"
+                        >
+                            <option value="all" class="bg-slate-900">All Roles</option>
+                            <option value="Attachee" class="bg-slate-900">Attachees</option>
+                            <option value="Volunteer" class="bg-slate-900">Volunteers</option>
+                            <option value="Employer" class="bg-slate-900">Employers</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-white/5 text-slate-300 text-sm font-semibold uppercase tracking-wider border-b border-white/10">
+                                <th class="py-4 px-6">Name</th>
+                                <th class="py-4 px-6">Role</th>
+                                <th class="py-4 px-6">Date</th>
+                                <th class="py-4 px-6">Time In</th>
+                                <th class="py-4 px-6">Time Out</th>
+                                <th class="py-4 px-6">Status</th>
+                                <th class="py-4 px-6 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody" class="divide-y divide-white/10 text-sm">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="hidden py-12 text-center text-slate-400">
+                    <i data-lucide="search-code" class="w-12 h-12 mx-auto text-slate-500 mb-3"></i>
+                    <p class="text-base font-medium">No matching attendance records found.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="historyModal" class="fixed inset-0 bg-black/70 backdrop-blur-xl flex items-center justify-center z-50 hidden transition-opacity duration-200 opacity-0">
+        <div class="bg-white/10 backdrop-blur-xl w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-transform duration-200 m-4 border border-white/10 shadow-emerald-500/10">
+            
+            <div class="p-6 border-b border-white/10 flex items-center justify-between bg-white/5">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-100" id="modalUserName">User Attendance History</h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Complete historical log for this user</p>
+                </div>
+                <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-200 rounded-lg hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-xs font-semibold uppercase text-slate-300 tracking-wider">
+                            <th class="pb-3">Date</th>
+                            <th class="pb-3">Time In</th>
+                            <th class="pb-3">Time Out</th>
+                            <th class="pb-3">Total Hours</th>
+                            <th class="pb-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalTableBody" class="divide-y divide-white/10 text-sm text-slate-200">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to hold database records for live searching/filtering
+let attendanceData = []; 
+
+// Fetch real-time logs from your backend API
+async function fetchDailyAttendance() {
+    try {
+        // Corrected URL with your mandatory /api/attendance prefix path 
+        const response = await fetch('http://localhost:5000/api/attendance/admin/daily-attendance');
+
+        if (!response.ok) {
+            throw new Error(`Network response was not ok, status: ${response.status}`);
+        }
+        attendanceData = await response.json();
+        
+        // Update the metrics overview counter numbers dynamically
+        updateMetricCounters(attendanceData);
+        
+        // Render the real rows into your table template
+        renderTable(attendanceData);
+    } catch (error) {
+        console.error("Error connecting to backend API:", error);
+    }
+}
+
+// Dynamically compute card stats based on database values
+function updateMetricCounters(data) {
+    document.getElementById('statPresent').innerText = data.length;
+    
+    const attachees = data.filter(r => r.role.toLowerCase() === 'attachee').length;
+    const volunteers = data.filter(r => r.role.toLowerCase() === 'volunteer').length;
+    const employers = data.filter(r => r.role.toLowerCase() === 'admin').length;
+    
+    document.getElementById('statAttachees').innerText = attachees;
+    document.getElementById('statVolunteers').innerText = volunteers;
+    document.getElementById('statEmployers').innerText = employers;
+}
+
+// Run the data fetch automatically when the admin dashboard loads
+document.addEventListener('DOMContentLoaded', () => {
+    fetchDailyAttendance();
+    lucide.createIcons();
+});
+        
+
+        // Render function combining role UI formatting
+        function renderTable(data) {
+            const tableBody = document.getElementById('attendanceTableBody');
+            const emptyState = document.getElementById('emptyState');
+            tableBody.innerHTML = '';
+
+            if (data.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            data.forEach(record => {
+                const badgeColor = record.status === 'On Time' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+                const timeOutColor = record.timeOut === 'Still In' ? 'text-slate-500 italic' : 'text-slate-200 font-medium';
+                
+                // Color configuration per system role
+                let roleColor = "bg-slate-500/20 text-slate-300 border-slate-500/30";
+                if (record.role === "Attachee") roleColor = "bg-indigo-500/20 text-indigo-300 border-indigo-500/30";
+                if (record.role === "Volunteer") roleColor = "bg-amber-500/20 text-amber-300 border-amber-500/30";
+                if (record.role === "Employer") roleColor = "bg-purple-500/20 text-purple-300 border-purple-500/30";
+
+                const row = `
+                    <tr class="hover:bg-white/5 transition-colors">
+                        <td class="py-4 px-6 font-semibold text-slate-100">${record.name}</td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${roleColor}">
+                                ${record.role}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-slate-300">${record.date}</td>
+                        <td class="py-4 px-6 text-slate-200 font-medium">${record.timeIn}</td>
+                        <td class="py-4 px-6 ${timeOutColor}">${record.timeOut}</td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${badgeColor}">
+                                ${record.status}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                            <button onclick="openHistory('${record.email}', '${record.name}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 border border-white/20 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 rounded-lg text-xs font-medium shadow-lg transition-all cursor-pointer">
+                                <i data-lucide="history" class="w-3.5 h-3.5"></i> View History
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+            lucide.createIcons();
+        }
+
+        // Combined filtering function logic (Filters by Role and Search Bar together)
+        function filterData() {
+            const searchTerm = document.getElementById('searchBar').value.toLowerCase();
+            const selectedRole = document.getElementById('roleFilter').value;
+
+            const filtered = attendanceData.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm);
+                const matchesRole = selectedRole === 'all' || item.role === selectedRole;
+                return matchesSearch && matchesRole;
+            });
+
+            renderTable(filtered);
+        }
+
+        // Setup event listeners for filtering inputs
+        document.getElementById('searchBar').addEventListener('input', filterData);
+        document.getElementById('roleFilter').addEventListener('change', filterData);
+
+        // Modal triggers
+        async function openHistory(email, userName) {
+            document.getElementById('modalUserName').innerText = `${userName}'s Attendance History`;
+            const modalBody = document.getElementById('modalTableBody');
+            modalBody.innerHTML = '';
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/attendance/history/${encodeURIComponent(email)}`);
+                const data = await response.json();
+
+                if (!data.success) {
+                    modalBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Failed to load history</td></tr>';
+                    return;
+                }
+
+                const records = data.history || [];
+                
+                if (records.length === 0) {
+                    modalBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No attendance history found</td></tr>';
+                } else {
+                    records.forEach(rec => {
+                        const badgeColor = rec.status === 'On Time' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+                        const timeOutColor = rec.timeOut === 'Still In' ? 'text-slate-500 italic' : 'text-slate-200';
+                        const row = `
+                            <tr class="hover:bg-white/5 transition-colors">
+                                <td class="py-3 font-medium text-slate-100">${rec.date}</td>
+                                <td class="py-3 text-slate-200">${rec.timeIn}</td>
+                                <td class="py-3 ${timeOutColor}">${rec.timeOut}</td>
+                                <td class="py-3 text-slate-200 font-medium">${rec.totalHours}</td>
+                                <td class="py-3">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${badgeColor}">
+                                        ${rec.status}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                        modalBody.insertAdjacentHTML('beforeend', row);
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching history:', error);
+                modalBody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Error loading history</td></tr>';
+            }
+
+            const modal = document.getElementById('historyModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.transform').classList.remove('scale-95');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('historyModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('.transform').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable(attendanceData);
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
