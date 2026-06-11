@@ -1,0 +1,7 @@
+{
+  "deploy": {
+    "addon": {
+      "mysql": "mysql-free"
+    }
+  }
+}
